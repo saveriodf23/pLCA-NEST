@@ -26,6 +26,7 @@ See energy_systems/__init__.py for the conventions shared by all modules.
 import numpy as np
 
 from plca import config
+from energy_systems import refrigerant
 
 
 def compute(sc, eol):
@@ -193,14 +194,17 @@ def compute(sc, eol):
     ElectricHeatPump_Truck1632A5 = np.where(well == 'yes', (180 * (ElectricHeatPump_SteelWell + ElectricHeatPump_PEwell + ElectricHeatPump_BentoniteWell + ElectricHeatPump_CementWell + ElectricHeatPump_GlycolEthyleneWell) / 1000), np.zeros(len(Power)))
 
     # --- Module B1: use-stage refrigerant leakage -------------------------------
-    # 2% of the charge per year over the machine's life; R290 (propane) is
-    # exempt as its impact is negligible.
-    # Note: the R290 exemption is applied to these two rows and to one of the
-    # two B6 rows, but not to ElectricHeatPump_UsePhaseRefrigerantGas. Open
-    # question to the inventory authors.
+    # 2% of the charge per year over the machine's life, refilled with R134a
+    # (proxy dataset). The leaked mass is split by the composition of the gas
+    # (energy_systems/refrigerant.py): ..._MaintenanceEthanePentafluoro_MethaneDifluoro
+    # is the R-125 part (pentafluoroethane), ..._MaintenanceMethaneDifluoro the
+    # R-32 part (difluoromethane). R290 is not inventoried. Revision of November
+    # 2026: up to v2.0.1 all of it was pentafluoroethane, whatever the gas.
+    r125, r32, tracked = refrigerant.shares(refrigerantgas)
     massrefrigerantB2 = np.array(massrefrigerant)
-    ElectricHeatPump_MaintenanceRefrigerantGas = np.where(refrigerantgas == 'R290', np.zeros(len(Power)), 0.02 * massrefrigerant * Lifespan)
-    ElectricHeatPump_MaintenanceEthanePentafluoro_MethaneDifluoro = np.where(refrigerantgas == 'R290', np.zeros(len(Power)), 0.02 * massrefrigerant * Lifespan)
+    ElectricHeatPump_MaintenanceRefrigerantGas = tracked * 0.02 * massrefrigerant * Lifespan
+    ElectricHeatPump_MaintenanceEthanePentafluoro_MethaneDifluoro = r125 * 0.02 * massrefrigerant * Lifespan
+    ElectricHeatPump_MaintenanceMethaneDifluoro = r32 * 0.02 * massrefrigerant * Lifespan
 
     # --- Module B2: maintenance -------------------------------------------------
     # 50 km per visit, one visit every two years, carrying 1% of the machine mass.
@@ -229,9 +233,12 @@ def compute(sc, eol):
     # ElectricHeatPump_usephaseelectricityRECSPV = ElectricHeatPump_UsePhaseElectricity * 0.0056 * RECSPV
     # ElectricHeatPump_usephaseelectricityRECSHydro = ElectricHeatPump_UsePhaseElectricity * 0.0056 * RECSHydro
     # ElectricHeatPump_usephaseelectricityRECSEolic = ElectricHeatPump_UsePhaseElectricity * 0.0056 * RECSEolic
-    # Operating leakage, 4% of the charge per year (see the B1 note on R290).
-    ElectricHeatPump_UsePhaseRefrigerantGas = 0.04 * massrefrigerant * RSP
-    ElectricHeatPump_UsePhaseEthanePentafluoro_MethaneDifluoro = np.where(refrigerantgas == 'R290', np.zeros(len(Power)), 0.04 * massrefrigerant * RSP)
+    # Operating leakage, 4% of the charge per year, split as in B1:
+    # ..._UsePhaseRefrigerantGas is the R-125 part, ..._UsePhaseEthanePentafluoro_
+    # MethaneDifluoro the R-32 part. Revision of November 2026: up to v2.0.1 each
+    # of the two carried 4% of the full charge, whatever the gas.
+    ElectricHeatPump_UsePhaseRefrigerantGas = r125 * 0.04 * massrefrigerant * RSP
+    ElectricHeatPump_UsePhaseEthanePentafluoro_MethaneDifluoro = r32 * 0.04 * massrefrigerant * RSP
 
     # --- Module C2: transport to treatment --------------------------------------
     ElectricHeatPump_Transport_To_Treatment_Plant = 50 * (overallmass/1000)

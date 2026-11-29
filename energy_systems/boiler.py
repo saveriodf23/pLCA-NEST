@@ -235,48 +235,65 @@ def compute(sc, eol):
     # Fuel consumed over the study period: the three gas-blend components
     # (weighted by A, B, C), then the three pure fuels, each gated on its flag.
     # Units follow the wired datasets: natural gas and biomethane [m3], LPG
-    # [kg, via config.LPG_DENSITY], hydrogen [kWh]. Hydrogen is modelled as
-    # electrolysis powered by photovoltaic electricity: 120 MJ/kg / 3.6 at 90%
-    # efficiency.
+    # [kg, via config.LPG_DENSITY], hydrogen [kg]. x is kg of hydrogen per MJ
+    # of heat (HHV 12.7 MJ/Nm3 / 0.09 kg/Nm3); the supply dataset is set in
+    # config.H2_* (revision of November 2026; up to v2.0.1, 37.04 kWh of PV
+    # electricity per kg).
     Boiler_EnergyVectorNG = (((1 / (Efficiency_HHV * HHV))) * y) * A * GasBlend
     Boiler_EnergyVectorBiomethane = ((1 / (Efficiency_HHV * HHV)) * y) * B * GasBlend
-    Boiler_EnergyVectorHydrogen = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * C * GasBlend #120 MJ/kg
+    Boiler_EnergyVectorHydrogen = (x * y) * C * GasBlend  # kg H2
     Boiler_EnergyVectorBiomethaneInput = (((1 / (Efficiency_HHV * HHV))) * y) * Biomethane
     Boiler_EnergyVectorLPGinput = (((1 / (Efficiency_HHV * HHV))) * y) * LPG * config.LPG_DENSITY
-    Boiler_EnergyVectorHydrogeninput = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * Hydrogen
+    Boiler_EnergyVectorHydrogeninput = (x * y) * Hydrogen
 
-    # Combustion emissions over the study period: an emission factor per unit
-    # of fuel burned (x * y). Biosphere flows, in kg (cubic metres for the water
-    # flows). The last five (...H) are the bulk flue-gas components: water
-    # vapour, nitrogen, oxygen, NOx and condensate.
-    Boiler_Acetaldehyde = 0.000000001* x * y
-    Boiler_AceticAcid = 0.00000015* x * y
-    Boiler_Benzene = 0.0000004* x * y
-    Boiler_Benzoapyrene = 0.00000000001* x * y
-    Boiler_Butane = 0.0000007* x * y
-    Boiler_CarbonDioxideFossil = 0.056* x * y
-    Boiler_CarbonMonoxideFossil = 0.00003* x * y
-    Boiler_DinitrogenMonoxide = 0.0000005* x * y
-    Boiler_Formaldehyde = 0.0000001* x * y
-    Boiler_Mercury = 0.00000000003* x * y
-    Boiler_MethaneFossil = 0.000002* x * y
-    Boiler_NitrogenOxides = 0.00002* x * y
-    Boiler_PAH = 0.00000001* x * y
-    Boiler_Particulates = 0.0000001* x * y
-    Boiler_Pentane = 0.0000012* x * y
-    Boiler_Propane = 0.0000002* x * y
-    Boiler_PropionicAcid = 0.00000002* x * y
-    Boiler_SulfurDioxide = 0.0000005* x * y
-    Boiler_Toluene = 0.0000002* x * y
-    Boiler_Nitrate = 0.00000013* x * y
-    Boiler_Nitrite = 0.000000003* x * y
-    Boiler_Sulfate = 0.00000005* x * y
-    Boiler_Sulfite = 0.00000005* x * y
-    Boiler_WatervaporH = 6.79E-01 * x * y
-    Boiler_NitrogenH = 3.29E+01 * x * y
-    Boiler_OxygenH = 2.00E+00 * x * y
-    Boiler_NOXH = 2.83E-03 * x * y
-    Boiler_WatercondensateH = 8.32E+00 * x * y
+    # Combustion emissions over the study period (revised in November 2026).
+    # The emission factors inherited from the source inventory come in two sets:
+    #  * factors per MJ of fuel for natural gas combustion (x * y is ~MJ of fuel
+    #    for the gas blend, biomethane and LPG); they now apply to those fuels
+    #    only, and the CO2 and CH4 of biomethane are booked as non-fossil;
+    #  * the flue-gas components marked "H" (water 0.679 + 8.32 = 9 kg, N2 32.9 kg,
+    #    O2 2.0 kg, NOx 2.83 g), which are per kg of HYDROGEN burned (stoichiometric
+    #    water of 1 kg H2, combustion air with ~25 % excess); they now apply to
+    #    hydrogen only (x * y is kg of hydrogen), with water converted from kg to m3.
+    # Up to v2.0.1 both sets were applied to every fuel: 2.83 g of NOx and 9 m3 of
+    # water per MJ of natural gas or biomethane, and per-MJ factors applied to kg
+    # of hydrogen. The biomethane share that premise blends into the background gas
+    # market is still booked as fossil here (it affects the fossil/biogenic split of
+    # Climate Change, not its total).
+    fuel = x * y
+    gaseous = 1 - Hydrogen                         # fuels with natural-gas-like combustion
+    biogenic = Biomethane + B * GasBlend           # biogenic share of the fuel carbon
+    fossil = gaseous - biogenic
+    Boiler_Acetaldehyde = 0.000000001 * fuel * gaseous
+    Boiler_AceticAcid = 0.00000015 * fuel * gaseous
+    Boiler_Benzene = 0.0000004 * fuel * gaseous
+    Boiler_Benzoapyrene = 0.00000000001 * fuel * gaseous
+    Boiler_Butane = 0.0000007 * fuel * gaseous
+    Boiler_CarbonDioxideFossil = 0.056 * fuel * fossil
+    Boiler_CarbonDioxideNonFossil = 0.056 * fuel * biogenic
+    Boiler_CarbonMonoxideFossil = 0.00003 * fuel * gaseous
+    Boiler_DinitrogenMonoxide = 0.0000005 * fuel * gaseous
+    Boiler_Formaldehyde = 0.0000001 * fuel * gaseous
+    Boiler_Mercury = 0.00000000003 * fuel * gaseous
+    Boiler_MethaneFossil = 0.000002 * fuel * fossil
+    Boiler_MethaneNonFossil = 0.000002 * fuel * biogenic
+    Boiler_NitrogenOxides = 0.00002 * fuel * gaseous
+    Boiler_PAH = 0.00000001 * fuel * gaseous
+    Boiler_Particulates = 0.0000001 * fuel * gaseous
+    Boiler_Pentane = 0.0000012 * fuel * gaseous
+    Boiler_Propane = 0.0000002 * fuel * gaseous
+    Boiler_PropionicAcid = 0.00000002 * fuel * gaseous
+    Boiler_SulfurDioxide = 0.0000005 * fuel * gaseous
+    Boiler_Toluene = 0.0000002 * fuel * gaseous
+    Boiler_Nitrate = 0.00000013 * fuel * gaseous
+    Boiler_Nitrite = 0.000000003 * fuel * gaseous
+    Boiler_Sulfate = 0.00000005 * fuel * gaseous
+    Boiler_Sulfite = 0.00000005 * fuel * gaseous
+    Boiler_WatervaporH = 6.79E-01 / 1000 * fuel * Hydrogen   # kg -> m3
+    Boiler_NitrogenH = 3.29E+01 * fuel * Hydrogen
+    Boiler_OxygenH = 2.00E+00 * fuel * Hydrogen
+    Boiler_NOXH = 2.83E-03 * fuel * Hydrogen
+    Boiler_WatercondensateH = 8.32E+00 / 1000 * fuel * Hydrogen   # kg -> m3
 
     # --- Module C2: transport to treatment --------------------------------------
     # 50 km to the treatment plant [t.km].

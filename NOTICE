@@ -1,4 +1,4 @@
-pLCA-NEST
+NESTOR (formerly pLCA-NEST)
 Copyright 2026 Saverio De Franceschi and Alessandro Manzardo
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -101,11 +101,13 @@ pLCA-NEST are described under each:
 - plca/scenario.py, from Libraries.ipynb:
   Ported from a Jupyter notebook to a Python module; input validation added.
 - blank_inputs/DataInput_blank.xlsm, from DataInput.xlsm:
-  Modified: adapted to the pLCA-NEST input (buildings of an urban stock).
+  Modified: adapted to the pLCA-NEST input (buildings of an urban stock);
+  README sheet with this attribution added in v2.1.0.
 - Examples/S14_2030/DataInput_S14.xlsm, from DataInput.xlsm:
-  Modified: adapted to the pLCA-NEST input and filled in for scenario S14.
+  Modified: adapted to the pLCA-NEST input and filled in for scenario S14;
+  README sheet with this attribution added in v2.1.0.
 - EndOfLifeInputParameters.xlsx, from EndOfLifeInputParameters.xlsx:
-  Unmodified copy.
+  Parameters unmodified; README sheet with this attribution added in v2.1.0.
 
 RUN_pLCA.ipynb also keeps LCA4DHC's original Apache License header.
 LCA4DHC does not ship a NOTICE file.

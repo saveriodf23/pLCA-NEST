@@ -261,9 +261,9 @@ def compute(sc, eol):
     # from the blend shares A and B.
     CHP_CombinedCycle_EnergyVectorNG = (((1 / (HHV)) * 0.95) * A) * x * y * GasBlend
     CHP_CombinedCycle_EnergyVectorBiomethane = (((1 / (HHV)) * 0.042) * B) * x * y * GasBlend
-    CHP_CombinedCycle_EnergyVectorHydrogen = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * C * GasBlend #120 MJ/kg
+    CHP_CombinedCycle_EnergyVectorHydrogen = (x * y) * C * GasBlend  # kg H2
     CHP_CombinedCycle_EnergyVectorInputBiogas = ((1 / (HHV))) * x * y * Biogas
-    CHP_CombinedCycle_EnergyVectorInputHydrogen = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * Hydrogen #120 MJ/kg
+    CHP_CombinedCycle_EnergyVectorInputHydrogen = (x * y) * Hydrogen  # kg H2
     CHP_CombinedCycle_WaterCooling = (0.00662935643564359 * x * y).flatten()
     CHP_CombinedCycle_WaterIn2 = (0.00579207920792081 * x * y).flatten()
     CHP_CombinedCycle_WaterIn3 = (0.193069306930693 * x * y).flatten()

@@ -30,6 +30,9 @@ Two systems depart from that shape:
 
 Callers should therefore test for None and for dict, not assume an array.
 
+refrigerant.py is not an energy system: it holds the refrigerant composition
+shared by the two compressor heat pumps.
+
 Which module each config.SYSTEMS entry uses is recorded in plca/config.py.
 
 Common conventions in every module:

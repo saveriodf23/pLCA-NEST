@@ -17,8 +17,9 @@ returns, so the two files have to agree.
 
 Notes on specific lookups:
 
-  * EF_EnergyvectorHydrogen fetches photovoltaic electricity: hydrogen is
-    modelled as electrolytic hydrogen from PV (see boiler.py).
+  * EF_EnergyvectorHydrogen is the premise dataset of PEM electrolysis from
+    open-ground photovoltaics, in kg (see _hydrogen() and config.H2_*). Up to v2.0.1 it was PV electricity at
+    37.04 kWh per kg of hydrogen.
   * EF_Propene fetches 'Propanol' as a proxy: the biosphere has no propene
     flow.
   * EF_Airfun is a desktop-computer power-supply fan; only the electric heat
@@ -26,6 +27,9 @@ Notes on specific lookups:
   * EF_Brass is assigned twice, identically. EF_Chromium and EF_Ethyne are
     commented out (no matching flow).
 """
+
+
+from plca import config
 
 
 def load(ei, bio):
@@ -178,13 +182,14 @@ def load(ei, bio):
     #       consumes, and the emissions from burning them. The largest block
     #       here, and the only module not scaled by SF (see config.py).
     # -----------------------------------------------------------------------
-    EF_ElectricityLV_IT = ei.get(name='market for electricity, low voltage', unit='kilowatt hour', location='IT')
+    EF_ElectricityLV_IT = ei.get(name=config.ELECTRICITY_LV_IT or 'market for electricity, low voltage',
+                                 unit='kilowatt hour', location='IT')   # see config.ELECTRICITY_LV_IT
     EF_ElectricityPV_CH = ei.get(name='electricity production, photovoltaic, at 93 kWp slanted-roof, single-Si, panel, mounted', unit='kilowatt hour', location='CH')
     EF_LPG = ei.get(name='market for liquefied petroleum gas', unit='kilogram', location='Europe without Switzerland')
     EF_Chemical = ei.get(name='market for chemical, organic', unit='kilogram', location='GLO')
     EF_EnergyvectorNG = ei.get(name='market for natural gas, low pressure', unit='cubic meter', location='IT')
     EF_EnergyvectorBiom = ei.get(name='market for biomethane, high pressure', unit='cubic meter', location='CH')
-    EF_EnergyvectorHydrogen = ei.get(name='electricity production, photovoltaic, 570kWp open ground installation, multi-Si', unit='kilowatt hour', location='IT')
+    EF_EnergyvectorHydrogen = _hydrogen(ei)   # kg; see config.H2_* (revision Nov 2026)
     EF_Biogas =  ei.get(name='market for biogas', unit='cubic meter', location='CH')
     EF_Chlorine = ei.get(name='market for chlorine, liquid', location='RER', unit='kilogram')
     EF_MineralOilWaste = ei.get(name='market for waste mineral oil', location='Europe without Switzerland', unit='kilogram')
@@ -400,3 +405,57 @@ def load(ei, bio):
     # which has a scope of its own.
     loc = locals()
     return {name: node for name, node in loc.items() if name.startswith("EF_")}
+
+
+def _hydrogen(ei):
+    """The hydrogen supply dataset, in kilograms (revision of November 2026).
+
+    Takes the electrolysis dataset named in config.H2_DATASET. With
+    config.H2_ELECTRICITY == "pv" it returns a copy of it, written once into the
+    background database, whose electricity inputs are relinked to the
+    photovoltaic dataset config.H2_PV_DATASET; later runs find and reuse the copy.
+    """
+    if config.H2_DATASET is None:
+        raise ValueError(
+            "config.H2_DATASET is not set: give the (name, location) of the "
+            "electrolysis dataset to use, from hydrogen_electrolysis.csv written "
+            "by revision_extract_carriers.py")
+    name, locations = config.H2_DATASET
+    if isinstance(locations, str):
+        locations = (locations,)
+    base = None
+    for location in locations:
+        try:
+            cand = ei.get(name=name, unit='kilogram', location=location)
+        except Exception:
+            continue
+        if any(e.input.get('unit') == 'kilowatt hour' for e in cand.technosphere()):
+            base = cand
+            break
+    if base is None:
+        raise ValueError(f"no {name!r} with an electricity input in any of {locations}")
+    if config.H2_ELECTRICITY != "pv":
+        return base
+    copy_name = name + config.H2_COPY_SUFFIX
+    try:
+        return ei.get(name=copy_name, unit='kilogram', location=location)
+    except Exception:
+        pass
+    pv_name, pv_location = config.H2_PV_DATASET
+    pv = ei.get(name=pv_name, unit='kilowatt hour', location=pv_location)
+    new = base.copy(name=copy_name)
+    relinked = 0
+    for exc in new.technosphere():
+        inp = exc.input
+        if inp.get('unit') == 'kilowatt hour' and 'electricity' in inp['name'].lower():
+            exc.input = pv
+            exc.save()
+            relinked += 1
+    if relinked == 0:
+        raise ValueError(f"{name!r} has no electricity input to relink to photovoltaics")
+    new['comment'] = (f"pLCA-NEST: copy of {name!r} ({location}) with its {relinked} "
+                      f"electricity input(s) relinked to {pv_name!r} ({pv_location}). "
+                      + (base.get('comment') or ''))
+    new.save()
+    ei.process()      # the background database changed: rebuild its datapackage
+    return new

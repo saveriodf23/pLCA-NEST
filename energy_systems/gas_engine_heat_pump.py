@@ -18,6 +18,7 @@ shared by all modules.
 import numpy as np
 
 from plca import config
+from energy_systems import refrigerant
 
 
 def compute(sc, eol):
@@ -137,12 +138,21 @@ def compute(sc, eol):
     GasEngineHeatPump_Light_Truck = (50*(mass)/1000)
 
     # --- Module B1: use-stage refrigerant leakage -------------------------------
-    # 3% of the charge per year over the machine's life.
-    # Note: no R290 exemption here, unlike electric_heat_pump.py; open question
-    # to the inventory authors.
+    # 3% of the charge per year over the machine's life, split by the
+    # composition of the gas as in electric_heat_pump.py (R-125 part in
+    # ..._MaintenanceEthanePentafluoro_MethaneDifluoro, R-32 part in
+    # ..._MaintenanceMethaneDifluoro). The worksheet has no gas column, so the gas
+    # is refrigerant.DEFAULT_GAS (R32) unless one is added. Revision of November
+    # 2026: up to v2.0.1 all of it was pentafluoroethane, with no R290 exemption.
+    if 'Refrigerant gas' in energysystem.columns:
+        refrigerantgas = np.array(energysystem['Refrigerant gas'])
+    else:
+        refrigerantgas = np.full(len(Power), refrigerant.DEFAULT_GAS)
+    r125, r32, tracked = refrigerant.shares(refrigerantgas)
     massrefrigerantB2 = np.array(massrefrigerant)
-    GasEngineHeatPump_MaintenanceRefrigerantGas = 0.03 * massrefrigerant * Lifespan
-    GasEngineHeatPump_MaintenanceEthanePentafluoro_MethaneDifluoro = 0.03 * massrefrigerant * Lifespan
+    GasEngineHeatPump_MaintenanceRefrigerantGas = tracked * 0.03 * massrefrigerant * Lifespan
+    GasEngineHeatPump_MaintenanceEthanePentafluoro_MethaneDifluoro = r125 * 0.03 * massrefrigerant * Lifespan
+    GasEngineHeatPump_MaintenanceMethaneDifluoro = r32 * 0.03 * massrefrigerant * Lifespan
 
     # --- Module B2: maintenance -------------------------------------------------
     # 50 km per visit, one visit every two years, carrying 1% of the machine mass.
@@ -205,10 +215,10 @@ def compute(sc, eol):
     # electrolysis electricity, as in boiler.py.
     GasEngineHeatPump_EnergyVectorNG = ((1 / (SGUE * HHV)) * y) * A * GasBlend
     GasEngineHeatPump_EnergyVectorBiomethane = ((1 / (SGUE * HHV)) * y) * B * GasBlend
-    GasEngineHeatPump_EnergyVectorHydrogen = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * C * GasBlend #120 MJ/kg
+    GasEngineHeatPump_EnergyVectorHydrogen = (x * y) * C * GasBlend  # kg H2
     GasEngineHeatPump_EnergyVectorBiomethaneInput = ((1 / (SGUE * HHV)) * y) * Biomethane
     GasEngineHeatPump_EnergyVectorLPGinput = ((1 / (SGUE * HHV)) * y) * LPG * config.LPG_DENSITY
-    GasEngineHeatPump_EnergyVectorHydrogeninput = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * Hydrogen
+    GasEngineHeatPump_EnergyVectorHydrogeninput = (x * y) * Hydrogen
     GasEngineHeatPump_ElectricityB6 = 0.0404 * (1 / SGUE) * EnergyProduced * RSP
     # Combustion emissions, one line per substance, on the gas burned.
     GasEngineHeatPump_Acetaldehyde = 0.000000001 * (1 / SGUE) * EnergyProduced * RSP
@@ -234,9 +244,10 @@ def compute(sc, eol):
     GasEngineHeatPump_Nitrite = 0.000000003 * (1 / SGUE) * EnergyProduced * RSP
     GasEngineHeatPump_Sulfate = 0.00000005 * (1 / SGUE) * EnergyProduced * RSP
     GasEngineHeatPump_Sulfite = 0.00000005 * (1 / SGUE) * EnergyProduced * RSP
-    # Operating refrigerant leakage, 4% of the charge per year.
-    GasEngineHeatPump_UsePhaseRefrigerantGas = 0.04 * massrefrigerant * RSP
-    GasEngineHeatPump_UsePhaseEthanePentafluoro_MethaneDifluoro = 0.04 * massrefrigerant * RSP
+    # Operating refrigerant leakage, 4% of the charge per year, split as in B1
+    # (revision of November 2026: up to v2.0.1, 4% of the full charge to each gas).
+    GasEngineHeatPump_UsePhaseRefrigerantGas = r125 * 0.04 * massrefrigerant * RSP
+    GasEngineHeatPump_UsePhaseEthanePentafluoro_MethaneDifluoro = r32 * 0.04 * massrefrigerant * RSP
 
     # --- Module C2: transport to treatment --------------------------------------
     GasEngineHeatPump_Transport_To_Treatment_Plant = 50 * (mass/1000)

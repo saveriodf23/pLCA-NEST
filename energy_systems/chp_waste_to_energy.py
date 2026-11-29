@@ -202,7 +202,7 @@ def compute(sc, eol):
 
     CHP_WasteToEnergy_EnergyVectorNG = (((1 / (Efficiency_HHV * HHV))) * y) * A * AFQ_WtE
     CHP_WasteToEnergy_EnergyVectorBiomethane = ((1 / (Efficiency_HHV * HHV)) * y) * B * AFQ_WtE
-    CHP_WasteToEnergy_EnergyVectorHydrogen = ((((1 / 0.9) * (1 / 3.6)) * 120) * Gas * y) * C * AFQ_WtE #120 MJ/kg
+    CHP_WasteToEnergy_EnergyVectorHydrogen = (Gas * y) * C * AFQ_WtE  # kg H2
 
     CHP_WasteToEnergy_Waste = np.array(((Waste / LHVbiowaste + LHVnonbiowaste)) * RSP) * AFQ_WtE
 

@@ -1,5 +1,67 @@
 # Changelog
 
+## v2.1.0 - 2026-11-29 (revision of November 2026)
+
+**Name.** From this version the tool is called NESTOR (Neighbourhood Energy
+Systems Tool for prOspective assessment and Ranking); versions up to 2.0.1 were
+released as pLCA-NEST. Package names, file names and the `(pLCA-NEST)` suffix of
+the activities written to the brightway databases are unchanged.
+
+**Results change** for every scenario with a boiler (natural gas, biomethane,
+LPG or hydrogen) and for every scenario with hydrogen as a fuel. Scenarios
+without boilers (electric heat pumps only) are unchanged by these, but every
+scenario with a heat pump changes through the refrigerant fix below.
+
+### Bug fixes
+
+- `energy_systems/electric_heat_pump.py`, `gas_engine_heat_pump.py`, refrigerant
+  leakage: the inventory inherited from LCA4DHC emitted pentafluoroethane (R-125)
+  and difluoromethane (R-32), each at the full leaked mass, whatever the gas
+  chosen in the workbook ('Refrigerant gas' only switched leakage off for R290,
+  and not in every row). The leaked mass (B1 2 %/a, gas engine 3 %/a; B6 4 %/a,
+  rates unchanged) is now split by the mass composition of the gas
+  (`energy_systems/refrigerant.py`: R32 all R-32, R410a half R-125 and half R-32,
+  R290 not inventoried in any row; any other gas stops the run). New B1 exchange
+  `<prefix>_MaintenanceMethaneDifluoro` (difluoromethane). The gas engine heat
+  pump has no gas column and uses R32 (`refrigerant.DEFAULT_GAS`). For R32 heat
+  pumps the leakage climate change falls to about one fifth (B1) and one sixth
+  (B6); other categories are unchanged.
+
+- `energy_systems/boiler.py`, combustion emissions: the inventory inherited two
+  sets of emission factors, the natural-gas factors per MJ of fuel and a set of
+  flue-gas components ("H": water vapour, nitrogen, oxygen, NOx, condensate)
+  that corresponds to the combustion of 1 kg of hydrogen. Both were applied to
+  every fuel. Natural gas, biomethane and LPG boilers therefore carried 2.83 g of
+  NOx and about 9 m3 of water per MJ of fuel, which inflated Acidification,
+  Eutrophication (marine, terrestrial), Photochemical Oxidant Formation,
+  Particulate Matter and Water Use. The natural-gas factors now apply to the
+  gaseous fuels only and the "H" set to hydrogen only, with its water converted
+  from kg to m3.
+- `energy_systems/boiler.py`: the CO2 and CH4 from burning biomethane (and the
+  biomethane share of the gas blend) are booked as non-fossil
+  (`Boiler_CarbonDioxideNonFossil`, `Boiler_MethaneNonFossil`). Climate Change:
+  Total is unchanged; its fossil and biogenic components are corrected.
+- Hydrogen supply: hydrogen is no longer modelled as 37.04 kWh of photovoltaic
+  electricity per kg (120 MJ/kg / 3.6 / 0.9, with no electrolyser). It is the
+  premise dataset of PEM electrolysis powered by open-ground photovoltaics, in kg
+  (`config.H2_DATASET`, `ecoinvent_datasets._hydrogen()`; 54 kWh/kg in the 2030
+  databases). Affects `boiler.py`, `gas_engine_heat_pump.py` and the CHP modules.
+
+### New
+
+- `config.ELECTRICITY_LV_IT`, set from the environment variable
+  `PLCA_ELECTRICITY_LV_IT`: the name of an alternative Italian low-voltage
+  electricity activity of the background database, used by every foreground
+  electricity input (national-mix sensitivity).
+- `config.H2_DATASET` can be set from the environment variable
+  `PLCA_H2_DATASET`: the name of another hydrogen activity of the background
+  database (electrolyser-hours sensitivity).
+- README sheet in `blank_inputs/DataInput_blank.xlsm`,
+  `Examples/S14_2030/DataInput_S14.xlsm` and `EndOfLifeInputParameters.xlsx`,
+  with the attribution to LCA4DHC (derivation note, copyright, Apache License
+  2.0, Zenodo DOI); the "EliminaFogliCreati" macro keeps it.
+- Examples regenerated with this version (S14_2030 and MCDA_2030_SSP2-1000).
+
 ## v2.0.1 - 2026-10
 
 Attribution release; no change to the code or to the results.

@@ -283,11 +283,13 @@ EXCHANGES = {
         ('EF_Benzoapyrene',         'Boiler_Benzoapyrene',                'biosphere'),
         ('EF_Butane',               'Boiler_Butane',                      'biosphere'),
         ('EF_CarbondioxideFossil',  'Boiler_CarbonDioxideFossil',         'biosphere'),
+        ('EF_CarbondioxideNonFossil', 'Boiler_CarbonDioxideNonFossil',    'biosphere'),
         ('EF_CarbonmonoxideFossil', 'Boiler_CarbonMonoxideFossil',        'biosphere'),
         ('EF_DinitrogenMonoxide',   'Boiler_DinitrogenMonoxide',          'biosphere'),
         ('EF_Formaldehyde',         'Boiler_Formaldehyde',                'biosphere'),
         ('EF_Mercury',              'Boiler_Mercury',                     'biosphere'),
         ('EF_MethaneFossil',        'Boiler_MethaneFossil',               'biosphere'),
+        ('EF_MethaneBiogenic',      'Boiler_MethaneNonFossil',            'biosphere'),
         ('EF_NitrogenOxides',       'Boiler_NitrogenOxides',              'biosphere'),
         ('EF_PAH',                  'Boiler_PAH',                         'biosphere'),
         ('EF_Particulates025',      'Boiler_Particulates',                'biosphere'),
@@ -1290,6 +1292,7 @@ EXCHANGES = {
     ("ElectricHeatPump", "B1"): [
         ('EF_RefrigerantA13',    'ElectricHeatPump_MaintenanceRefrigerantGas',                    'technosphere'),
         ('EF_EthanePentafluoro', 'ElectricHeatPump_MaintenanceEthanePentafluoro_MethaneDifluoro', 'biosphere'),
+        ('EF_MethaneDifluoro',   'ElectricHeatPump_MaintenanceMethaneDifluoro',                   'biosphere'),
     ],
     ("ElectricHeatPump", "B2"): [
         ('EF_LightTruck', 'ElectricHeatPump_Light_Truck_B2', 'technosphere'),
@@ -1680,6 +1683,7 @@ EXCHANGES = {
     ("GasEngineHeatPump", "B1"): [
         ('EF_RefrigerantA13',    'GasEngineHeatPump_MaintenanceRefrigerantGas',                    'technosphere'),
         ('EF_EthanePentafluoro', 'GasEngineHeatPump_MaintenanceEthanePentafluoro_MethaneDifluoro', 'biosphere'),
+        ('EF_MethaneDifluoro',   'GasEngineHeatPump_MaintenanceMethaneDifluoro',                   'biosphere'),
     ],
     ("GasEngineHeatPump", "B2"): [
         ('EF_LightTruck', 'GasEngineHeatPump_Light_Truck_B2', 'technosphere'),

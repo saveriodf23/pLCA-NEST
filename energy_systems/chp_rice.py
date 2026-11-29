@@ -389,9 +389,9 @@ def compute(sc, eol):
 
     CHP_RICE_EnergyvectorNG = (((1 / (HHV)) * 0.95)) * x * y * GasBlend
     CHP_RICE_EnergyvectorBiomethane = (((1 / (HHV)) * 0.042)) * x * y * GasBlend
-    CHP_RICE_EnergyvectorHydrogen = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * GasBlend #120 MJ/kg
+    CHP_RICE_EnergyvectorHydrogen = (x * y) * GasBlend  # kg H2
     CHP_RICE_EnergyvectorInputBiogas = ((1 / (HHV))) * x * y * Biogas
-    CHP_RICE_EnergyVectorInputHydrogen = ((((1 / 0.9) * (1 / 3.6)) * 120) * x * y) * Hydrogen #120 MJ/kg
+    CHP_RICE_EnergyVectorInputHydrogen = (x * y) * Hydrogen  # kg H2
     CHP_RICE_Acetaldehyde = (0.0000000008 * x * y).flatten()
     CHP_RICE_AceticAcid = (0.000000121 * x * y).flatten()
     CHP_RICE_Benzene = (0.000000000926 * x * y).flatten()

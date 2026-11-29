@@ -87,6 +87,38 @@ GAS_BLEND = (1.0, 0.0, 0.0)          # A natural gas, B biomethane, C hydrogen
 # propane-butane mix (propane 1.88, butane 2.49 kg/m3 at 15 C).
 LPG_DENSITY = 2.1                    # kg/m3, commercial propane-butane mix
 
+# Hydrogen supply (revision of November 2026). The hydrogen burned by the
+# boilers, the CHP units and the gas engine heat pumps is the premise dataset
+# of PEM electrolysis powered by open-ground photovoltaics, in kilograms
+# (30 bar; 54 kWh of electricity per kg in the 2030 databases). Up to v2.0.1
+# the hydrogen was 37.04 kWh of PV electricity per kg (120 MJ/kg / 3.6 / 0.9),
+# with no electrolyser, water or compression.
+# H2_DATASET: (name, locations in order of preference). The European region is
+# called RER in the REMIND and REMIND-EU databases and WEU in the IMAGE ones;
+# the first location that exists and has an electricity input is used.
+# H2_ELECTRICITY: "dataset" uses it as premise writes it; "pv" writes once a
+# copy whose electricity inputs are relinked to H2_PV_DATASET (Italian PV).
+# Setting the environment variable PLCA_H2_DATASET to the name of another hydrogen
+# activity of the background database (e.g. the copy written by the revision script
+# revision_build_h2_pvhours.py, electrolyser at PV full-load hours) makes the
+# hydrogen inputs use it instead: the electrolyser-hours sensitivity.
+import os as _os
+H2_DATASET = (_os.environ.get("PLCA_H2_DATASET")
+              or "hydrogen production, gaseous, 30 bar, from PEM electrolysis, "
+                 "from open ground solar photovoltaic electricity", ("RER", "WEU"))
+H2_ELECTRICITY = "dataset"
+H2_PV_DATASET = ("electricity production, photovoltaic, 570kWp open ground installation, multi-Si", "IT")
+H2_COPY_SUFFIX = ", electricity from photovoltaic (pLCA-NEST)"
+
+# Italian low-voltage electricity (revision of November 2026). None uses
+# premise's 'market for electricity, low voltage' (IT). Setting the environment
+# variable PLCA_ELECTRICITY_LV_IT to the name of another IT low-voltage activity
+# of the background database (written by revision_build_italian_mixes.py, e.g.
+# "market for electricity, low voltage, PNIEC 2030 (pLCA-NEST)") makes every
+# foreground electricity input use it instead: the national-mix sensitivity.
+import os as _os
+ELECTRICITY_LV_IT = _os.environ.get("PLCA_ELECTRICITY_LV_IT") or None
+
 # Concrete density [kg/m3], converting concrete between the cubic metres of
 # the A1-3 and primary-concrete datasets and the kilograms of the end-of-life
 # datasets (as in the source LCI).

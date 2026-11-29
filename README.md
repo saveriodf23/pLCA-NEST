@@ -1,22 +1,27 @@
-# pLCA-NEST
-*prospective Life Cycle Assessment - Neighbourhood Energy system Selection Tool*
+# NESTOR (formerly pLCA-NEST)
+*Neighbourhood Energy Systems Tool for prOspective assessment and Ranking*
 
-pLCA-NEST integrates the environmental evaluation of building-wise prospective
+NESTOR integrates the environmental evaluation of building-wise prospective
 scenarios of urban energy systems (heating, cooling, appliances) and their ranking
 with the m-ITARA-trigonometric t-conorm and t-norm fuzzy OPA-CoCoSo-Bonferroni
 method.
 
-**Version 2.0.1.** See [CHANGELOG.md](CHANGELOG.md) for what changed since v1.0;
-results of v1.0 and v2.x are not comparable.
+**Version 2.1.0.** See [CHANGELOG.md](CHANGELOG.md) for what changed since v1.0;
+results of v1.0 and v2.x are not comparable, and v2.1.0 changes the results of
+every scenario with a boiler, hydrogen or a heat pump.
+
+**Name.** From version 2.1.0 the tool is called NESTOR. Versions up to 2.0.1 were
+released as pLCA-NEST and are archived under that name on Zenodo; this
+repository still carries the old name.
 
 ---
 
 ## What it does
 
-pLCA-NEST can be used to:
+NESTOR can be used to:
 
 - evaluate the environmental impacts of the final energy use for heating, cooling
-  and appliances of each building of an urban stack, at a point in the future,
+  and appliances of each building of an urban stock, at a point in the future,
   with a life cycle perspective;
 - rank different scenarios by the minimisation of their potential environmental
   impacts.
@@ -49,7 +54,7 @@ an Integrated Assessment Model scenario, e.g. REMIND SSP2-PkBudg1000 in 2030.
 | `EndOfLifeInputParameters.xlsx` | End-of-life shares and heating values. Needed by every run. |
 | `blank_inputs/` | Empty templates: `DataInput_blank.xlsm` (one scenario) and `scenario_summary_blank.xlsx` (the MCDA input). |
 | `Examples/` | Worked examples: one scenario (`S14_2030/`) and a ranking of five (`MCDA_2030_SSP2-1000/`). |
-| `pLCA-NEST User Manual.pdf` | The user manual. |
+| `NESTOR User Manual.pdf` | The user manual. |
 | `NOTICE` | Attribution of the files derived from LCA4DHC. |
 
 ---
@@ -68,13 +73,13 @@ an Integrated Assessment Model scenario, e.g. REMIND SSP2-PkBudg1000 in 2030.
 ### Installation
 
 ```
-python -m venv plcanest_env
-plcanest_env\Scripts\activate          # on macOS/Linux: source plcanest_env/bin/activate
+python -m venv nestor_env
+nestor_env\Scripts\activate          # on macOS/Linux: source nestor_env/bin/activate
 pip install -r requirements.txt
-python -m ipykernel install --user --name plcanest_env
+python -m ipykernel install --user --name nestor_env
 ```
 
-Then open the notebooks (in Jupyter or VS Code) with the `plcanest_env` kernel,
+Then open the notebooks (in Jupyter or VS Code) with the `nestor_env` kernel,
 **from the repository folder**: the notebooks import `plca` and `mcda` from
 there.
 
@@ -189,7 +194,7 @@ the notebook.
 ## Third-party software
 
 - **LCA4DHC** - the LCA structure, energy-system inventories and input
-  workbooks that pLCA-NEST is derived from (Autelitano and Famiglietti, 2026;
+  workbooks that NESTOR is derived from (Autelitano and Famiglietti, 2026;
   Apache License 2.0). See [NOTICE](NOTICE).
 - **Brightway 2.5** - LCA calculation framework (Mutel, 2017).
 - **premise** - prospective background databases (Sacchi et al., 2022).
@@ -201,7 +206,7 @@ the notebook.
 
 ## Disclaimer
 
-pLCA-NEST is provided for *research, academic and technical support purposes only*.
+NESTOR is provided for *research, academic and technical support purposes only*.
 
 - The authors do **not guarantee** the absence of errors, inaccuracies or omissions.
 - The authors accept **no liability** for any direct or indirect damages resulting from the use of the tool.
@@ -234,12 +239,12 @@ pLCA-NEST is provided for *research, academic and technical support purposes onl
 If you use this tool in academic work, please cite it. GitHub's **"Cite this
 repository"** button (from `CITATION.cff`) gives the reference in APA and BibTeX:
 
-> De Franceschi, S. and Manzardo, A. (2026). *pLCA-NEST - prospective Life Cycle
-> Assessment Neighbourhood Energy system Selection Tool* (Version 2.0.1). Zenodo.
-> https://doi.org/10.5281/zenodo.23417592
+> De Franceschi, S. and Manzardo, A. (2026). *NESTOR (formerly pLCA-NEST) -
+> Neighbourhood Energy Systems Tool for prOspective assessment and Ranking*.
+> Zenodo. https://doi.org/10.5281/zenodo.23264646
 
-To cite all versions, or always the latest one, use
-https://doi.org/10.5281/zenodo.23264646.
+This DOI covers all versions and always resolves to the latest one. The DOI of
+each single version is given on its Zenodo page.
 
 ---
 
@@ -255,7 +260,9 @@ Autelitano and Jacopo Famiglietti, licensed under the Apache License 2.0
 (https://github.com/KevinAutelitano/LCA4DHC – Citation:
 https://doi.org/10.5281/zenodo.18302949). Each derived file starts with a note
 saying what it was derived from and how it was modified; the full list is in
-[NOTICE](NOTICE).
+[NOTICE](NOTICE). The input workbooks (`DataInput_blank.xlsm`, the example
+`DataInput_S14.xlsm` and `EndOfLifeInputParameters.xlsx`) carry the same
+attribution in a README sheet.
 
 ---
 
